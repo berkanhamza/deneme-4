@@ -42,7 +42,15 @@ jobs:
 
       - name: Accept Android SDK licenses
         shell: bash
-        run: yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+        run: |
+          python3 -c '
+          import subprocess
+          p = subprocess.Popen(["bash", "-c", "\"$SDKMANAGER\" --licenses"], stdin=subprocess.PIPE, text=True)
+          try:
+              p.communicate(input="y\n" * 500, timeout=120)
+          except subprocess.TimeoutExpired:
+              p.kill()
+          '
 
       - name: Install Android SDK 36
         shell: bash
@@ -246,26 +254,4 @@ jobs:
               }
 
               private fun scheduleAlarm() {
-                  val am = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-                  val pi = PendingIntent.getService(
-                      this, 0, Intent(this, KeeperService::class.java),
-                      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                  )
-                  try {
-                      am.setAndAllowWhileIdle(
-                          AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                          SystemClock.elapsedRealtime() + 60_000L,
-                          pi
-                      )
-                  } catch (_: Exception) {
-                  }
-              }
-
-              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
-
-              override fun onDestroy() {
-                  handler.removeCallbacks(loop)
-                  super.onDestroy()
-              }
-
-              override fun onBind
+                  val am = getSystemService(Context.ALARM_SERVICE) as Alarm
