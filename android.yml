@@ -38,7 +38,9 @@ jobs:
 
       - name: Accept Android SDK licenses
         shell: bash
-        run: yes | "$SDKMANAGER" --licenses || true
+        run: |
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
 
       - name: Install Android SDK 36
         shell: bash
